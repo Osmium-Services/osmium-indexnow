@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Osmium\Services\IndexNow\Models;
 
 use Osmium\Core\Library\FileSystem;
-use Osmium\Core\OsmiumConfigLoader;
 
 /**
  * What a ping needs to know about the site: its address, whether it is the live site, and the address form pages use.
@@ -21,7 +20,10 @@ class IndexNowSite
 
     public static function load(string $configPath = 'app/config'): self
     {
-        $loader = new OsmiumConfigLoader(fileSystem: new FileSystem(), configPath: $configPath);
+        $loaderClass = \class_exists(\Osmium\Core\ConfigLoader::class)
+            ? \Osmium\Core\ConfigLoader::class
+            : 'Osmium\\Core\\OsmiumConfigLoader'; // Core before the rename; drop once every site has the new core
+        $loader = new $loaderClass(fileSystem: new FileSystem(), configPath: $configPath);
         $site = $loader->load()->site;
 
         return self::fromSite($site);
