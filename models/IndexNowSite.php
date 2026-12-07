@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Osmium\Services\IndexNow\Models;
 
+use Osmium\Core\ConfigLoader;
 use Osmium\Core\Library\FileSystem;
 
 /**
@@ -20,10 +21,7 @@ class IndexNowSite
 
     public static function load(string $configPath = 'app/config'): self
     {
-        $loaderClass = \class_exists(\Osmium\Core\ConfigLoader::class)
-            ? \Osmium\Core\ConfigLoader::class
-            : 'Osmium\\Core\\OsmiumConfigLoader'; // Core before the rename; drop once every site has the new core
-        $loader = new $loaderClass(fileSystem: new FileSystem(), configPath: $configPath);
+        $loader = new ConfigLoader(fileSystem: new FileSystem(), configPath: $configPath);
         $site = $loader->load()->site;
 
         return self::fromSite($site);
