@@ -157,10 +157,10 @@ class SubmitterTest extends DatabaseTestCase
 
     public function test_the_hook_does_nothing_without_a_data_source(): void
     {
+        $this->expectNotToPerformAssertions(); // no error is the point
+
         IndexNowHooks::pageSaved(['url' => 'about', 'robots' => 'index,follow']);
         IndexNowHooks::pageRemoved(['url' => 'about']);
-
-        $this->assertTrue(true); // no error is the point
     }
 
     public function test_the_log_summaries_count_accepted_and_failed_without_urls(): void
