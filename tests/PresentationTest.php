@@ -13,6 +13,7 @@ require_once __DIR__ . '/../models/IndexNowLogRows.php';
 
 class PresentationTest extends TestCase
 {
+    /** @return array{enabled: bool, lastSubmitAll: int, lastSubmitAllCount: int} */
     private function settings(bool $enabled, int $last = 0, int $count = 0): array
     {
         return ['enabled' => $enabled, 'lastSubmitAll' => $last, 'lastSubmitAllCount' => $count];

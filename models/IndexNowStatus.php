@@ -9,7 +9,10 @@ namespace Osmium\Services\IndexNow\Models;
  */
 class IndexNowStatus
 {
-    /** @param array{enabled: bool, lastSubmitAll: int, lastSubmitAllCount: int} $settings @return array{badge: string, badgeClass: string, text: string} */
+    /**
+     * @param array{enabled: bool, lastSubmitAll: int, lastSubmitAllCount: int} $settings
+     * @return array{badge: string, badgeClass: string, text: string}
+     */
     public static function describe(array $settings, bool $isLive): array
     {
         if (!$settings['enabled']) {

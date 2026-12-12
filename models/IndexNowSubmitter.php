@@ -10,6 +10,7 @@ namespace Osmium\Services\IndexNow\Models;
  */
 class IndexNowSubmitter
 {
+    /** @param array{enabled: bool, key: string, lastSubmitAll?: int, lastSubmitAllCount?: int} $settings */
     public function __construct(
         private IndexNowSite $site,
         private IndexNowLog $log,

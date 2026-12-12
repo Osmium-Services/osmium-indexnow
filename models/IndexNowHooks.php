@@ -30,7 +30,10 @@ class IndexNowHooks
         self::announce(slugs: [(string) ($payload['url'] ?? '')], reason: 'removed', payload: $payload);
     }
 
-    /** @param string[] $slugs @param array<string, mixed> $payload */
+    /**
+     * @param string[] $slugs
+     * @param array<string, mixed> $payload
+     */
     private static function announce(array $slugs, string $reason, array $payload): void
     {
         $dataSource = $payload['dataSource'] ?? null;

@@ -41,6 +41,7 @@ class SubmitterTest extends DatabaseTestCase
     private function fakeClient(int $answer): object
     {
         return new class ($answer) extends IndexNowClient {
+            /** @var list<array<string, mixed>> */
             public array $sent = [];
 
             public function __construct(private int $answer) {}
