@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Osmium\Services\IndexNow\Controllers;
 
+use Osmium\Core\Config;
+use Osmium\Core\Library\OsmiumPDO;
+use Osmium\Core\ModelRegistry;
 use Osmium\Modules\Admin\Core\AdminController;
 use Osmium\Services\IndexNow\Models\IndexNowClient;
 use Osmium\Services\IndexNow\Models\IndexNowKeyFile;
@@ -28,8 +31,8 @@ class IndexNowController extends AdminController
         if ($isPost) $this->handlePost();
 
         $settings = IndexNowSettings::get();
-        $site = IndexNowSite::fromSite($this->osmium->config->site);
-        $log = new IndexNowLog($this->osmium->dataSource);
+        $site = IndexNowSite::fromSite($this->config()->site);
+        $log = new IndexNowLog($this->database());
 
         $this->data['admin']['settings'] = $settings;
         $this->data['admin']['isLive'] = $site->isLive;
@@ -71,7 +74,7 @@ class IndexNowController extends AdminController
         IndexNowSettings::save($settings);
         $this->admin->model->changelog->log(description: 'Turned IndexNow on', recordType: 'settings');
 
-        $isLive = IndexNowSite::fromSite($this->osmium->config->site)->isLive;
+        $isLive = IndexNowSite::fromSite($this->config()->site)->isLive;
         $firstTime = $settings['lastSubmitAll'] === 0;
         if ($isLive && $firstTime) return $this->sendAll($settings);
 
@@ -116,15 +119,16 @@ class IndexNowController extends AdminController
     /** @param array{enabled: bool, key: string, lastSubmitAll: int, lastSubmitAllCount: int} $settings */
     private function sendAll(array $settings): string
     {
-        $site = IndexNowSite::fromSite($this->osmium->config->site);
-        $redirected = $this->osmium->model->redirect->activePaths();
-        $pages = $this->osmium->model->page->getSitemap(mode: 'indexable', redirectedPaths: $redirected);
+        $site = IndexNowSite::fromSite($this->config()->site);
+        $models = $this->models();
+        $redirected = $models->redirect->activePaths();
+        $pages = $models->page->getSitemap(mode: 'indexable', redirectedPaths: $redirected);
         // getSitemap() leaves the home page out (sitemaps list it separately), so add it
         $urls = [$site->pageUrl(''), ...\array_map(fn(array $page): string => $site->pageUrl((string) $page['url']), $pages)];
 
         $submitter = new IndexNowSubmitter(
             site: $site,
-            log: new IndexNowLog($this->osmium->dataSource),
+            log: new IndexNowLog($this->database()),
             client: new IndexNowClient(),
             documentRoot: $this->documentRoot(),
             settings: $settings,
@@ -168,5 +172,38 @@ class IndexNowController extends AdminController
     private function documentRoot(): string
     {
         return (string) $_SERVER['DOCUMENT_ROOT'];
+    }
+
+    private function database(): OsmiumPDO
+    {
+        $database = $this->osmium->dataSource;
+        $isMissing = $database === null;
+        if ($isMissing) {
+            throw new \LogicException('Database is not available.');
+        }
+
+        return $database;
+    }
+
+    private function config(): Config
+    {
+        $config = $this->osmium->config;
+        $isMissing = $config === null;
+        if ($isMissing) {
+            throw new \LogicException('Config is not available.');
+        }
+
+        return $config;
+    }
+
+    private function models(): ModelRegistry
+    {
+        $models = $this->osmium->model;
+        $isMissing = $models === null;
+        if ($isMissing) {
+            throw new \LogicException('Models are not available.');
+        }
+
+        return $models;
     }
 }
