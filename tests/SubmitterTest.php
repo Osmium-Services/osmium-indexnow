@@ -15,6 +15,21 @@ foreach (['Settings', 'KeyFile', 'Client', 'Site', 'Log', 'Submitter', 'Hooks'] 
     require_once __DIR__ . "/../models/IndexNow{$model}.php";
 }
 
+/** Stands in for IndexNow's endpoint: remembers each payload and answers with a fixed status. */
+class RecordingIndexNowClient extends IndexNowClient
+{
+    /** @var list<array<string, mixed>> */
+    public array $sent = [];
+
+    public function __construct(private int $answer) {}
+
+    public function send(array $payload): int
+    {
+        $this->sent[] = $payload;
+        return $this->answer;
+    }
+}
+
 /**
  * The submitter against the dev database with IndexNow's endpoint faked (no network).
  */
@@ -38,23 +53,12 @@ class SubmitterTest extends DatabaseTestCase
         parent::tearDown();
     }
 
-    private function fakeClient(int $answer): object
+    private function fakeClient(int $answer): RecordingIndexNowClient
     {
-        return new class ($answer) extends IndexNowClient {
-            /** @var list<array<string, mixed>> */
-            public array $sent = [];
-
-            public function __construct(private int $answer) {}
-
-            public function send(array $payload): int
-            {
-                $this->sent[] = $payload;
-                return $this->answer;
-            }
-        };
+        return new RecordingIndexNowClient($answer);
     }
 
-    private function submitter(object $client, bool $live = true, bool $enabled = true): IndexNowSubmitter
+    private function submitter(IndexNowClient $client, bool $live = true, bool $enabled = true): IndexNowSubmitter
     {
         return new IndexNowSubmitter(
             site: new IndexNowSite('https://www.example.com', $live, false),

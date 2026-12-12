@@ -47,7 +47,7 @@ class IndexNowClient
         $curl = \curl_init(self::ENDPOINT);
         \curl_setopt_array($curl, [
             CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => \json_encode($payload, JSON_UNESCAPED_SLASHES),
+            CURLOPT_POSTFIELDS => \json_encode($payload, JSON_UNESCAPED_SLASHES) ?: '',
             CURLOPT_HTTPHEADER => ['Content-Type: application/json; charset=utf-8'],
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_CONNECTTIMEOUT => 3,

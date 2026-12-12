@@ -27,6 +27,7 @@ class IndexNowSite
         return self::fromSite($site);
     }
 
+    /** @param \stdClass $site */
     public static function fromSite(object $site): self
     {
         $environment = (string) ($site->environment ?? 'dev');

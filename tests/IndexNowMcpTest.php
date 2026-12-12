@@ -48,7 +48,7 @@ class IndexNowMcpTest extends TestCase
             [['sent_at' => '2026-11-20 10:00:00', 'reason' => 'saved', 'http_code' => 403, 'detail' => 'x', 'url_count' => 1, 'url' => 'https://example.com/secret-page']],
             ['rows_kept' => 1, 'oldest' => null, 'last_accepted' => null],
         );
-        $json = \json_encode($out);
+        $json = \json_encode($out, JSON_THROW_ON_ERROR);
 
         $this->assertStringNotContainsString('abcdef0123456789', $json);
         $this->assertStringNotContainsString('secret-page', $json);
